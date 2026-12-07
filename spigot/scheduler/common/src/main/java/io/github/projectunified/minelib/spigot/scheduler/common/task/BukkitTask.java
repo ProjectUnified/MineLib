@@ -1,6 +1,5 @@
 package io.github.projectunified.minelib.spigot.scheduler.common.task;
 
-import io.github.projectunified.minelib.scheduler.Task;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -8,9 +7,9 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.function.BooleanSupplier;
 
 /**
- * A wrapped {@link Task} for a Bukkit task
+ * A wrapped {@link PluginTask} for a Bukkit task
  */
-public class BukkitTask implements Task {
+public class BukkitTask implements PluginTask {
     private final org.bukkit.scheduler.BukkitTask bukkitTask;
 
     /**
@@ -76,6 +75,7 @@ public class BukkitTask implements Task {
         bukkitTask.cancel();
     }
 
+    @Override
     public Plugin getPlugin() {
         return bukkitTask.getOwner();
     }

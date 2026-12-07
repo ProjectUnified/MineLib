@@ -23,34 +23,37 @@ class FoliaEntityScheduler implements EntityScheduler {
 
     @Override
     public Task run(Runnable runnable, Runnable retired) {
-        ScheduledTask scheduledTask;
         if (EntityScheduler.isEntityValid(entity)) {
-            scheduledTask = entity.getScheduler().run(plugin, wrapRunnable(runnable), retired);
-        } else {
-            scheduledTask = Bukkit.getGlobalRegionScheduler().run(plugin, wrapRunnable(retired));
+            ScheduledTask scheduledTask = entity.getScheduler().run(plugin, wrapRunnable(runnable), retired);
+            if (scheduledTask != null) {
+                return new FoliaTask(scheduledTask);
+            }
         }
-        return new FoliaTask(scheduledTask);
+        return new FoliaTask(Bukkit.getGlobalRegionScheduler().run(plugin, wrapRunnable(retired)));
     }
 
     @Override
     public Task runLater(Runnable runnable, Runnable retired, long delay) {
-        ScheduledTask scheduledTask;
+        long ticks = normalizedTicks(delay);
         if (EntityScheduler.isEntityValid(entity)) {
-            scheduledTask = entity.getScheduler().runDelayed(plugin, wrapRunnable(runnable), retired, normalizedTicks(delay));
-        } else {
-            scheduledTask = Bukkit.getGlobalRegionScheduler().runDelayed(plugin, wrapRunnable(retired), normalizedTicks(delay));
+            ScheduledTask scheduledTask = entity.getScheduler().runDelayed(plugin, wrapRunnable(runnable), retired, ticks);
+            if (scheduledTask != null) {
+                return new FoliaTask(scheduledTask);
+            }
         }
-        return new FoliaTask(scheduledTask);
+        return new FoliaTask(Bukkit.getGlobalRegionScheduler().runDelayed(plugin, wrapRunnable(retired), ticks));
     }
 
     @Override
     public Task runTimer(BooleanSupplier runnable, Runnable retired, long delay, long period) {
-        ScheduledTask scheduledTask;
+        long initialDelay = normalizedTicks(delay);
+        long periodTicks = normalizedTicks(period);
         if (EntityScheduler.isEntityValid(entity)) {
-            scheduledTask = entity.getScheduler().runAtFixedRate(plugin, wrapRunnable(runnable), retired, normalizedTicks(delay), normalizedTicks(period));
-        } else {
-            scheduledTask = Bukkit.getGlobalRegionScheduler().runDelayed(plugin, wrapRunnable(retired), normalizedTicks(delay));
+            ScheduledTask scheduledTask = entity.getScheduler().runAtFixedRate(plugin, wrapRunnable(runnable), retired, initialDelay, periodTicks);
+            if (scheduledTask != null) {
+                return new FoliaTask(scheduledTask);
+            }
         }
-        return new FoliaTask(scheduledTask);
+        return new FoliaTask(Bukkit.getGlobalRegionScheduler().runDelayed(plugin, wrapRunnable(retired), initialDelay));
     }
 }

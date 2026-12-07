@@ -1,6 +1,5 @@
 package io.github.projectunified.minelib.spigot.scheduler.common.task;
 
-import io.github.projectunified.minelib.scheduler.Task;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.plugin.Plugin;
 
@@ -8,9 +7,9 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
- * A wrapped {@link Task} for a {@link ScheduledTask}
+ * A wrapped {@link PluginTask} for a {@link ScheduledTask}
  */
-public class FoliaTask implements Task {
+public class FoliaTask implements PluginTask {
     private final ScheduledTask scheduledTask;
 
     /**
@@ -80,6 +79,7 @@ public class FoliaTask implements Task {
         scheduledTask.cancel();
     }
 
+    @Override
     public Plugin getPlugin() {
         return scheduledTask.getOwningPlugin();
     }

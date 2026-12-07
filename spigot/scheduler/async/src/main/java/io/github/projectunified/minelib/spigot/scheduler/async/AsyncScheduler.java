@@ -2,7 +2,7 @@ package io.github.projectunified.minelib.spigot.scheduler.async;
 
 import io.github.projectunified.minelib.scheduler.Scheduler;
 import io.github.projectunified.minelib.scheduler.Task;
-import io.github.projectunified.minelib.spigot.platform.Platform;
+import io.github.projectunified.minelib.spigot.scheduler.common.SchedulerUtils;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -20,7 +20,7 @@ public interface AsyncScheduler extends Scheduler {
      * @return the scheduler
      */
     static AsyncScheduler get(Plugin plugin) {
-        return Platform.FOLIA.isPlatform() ? new FoliaAsyncScheduler(plugin) : new BukkitAsyncScheduler(plugin);
+        return SchedulerUtils.hasRegionSchedulers() ? new FoliaAsyncScheduler(plugin) : new BukkitAsyncScheduler(plugin);
     }
 
     /**

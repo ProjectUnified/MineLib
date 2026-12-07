@@ -40,6 +40,10 @@ class BukkitEntityScheduler implements EntityScheduler {
         }, retired);
     }
 
+    private static long normalizedTicks(long ticks) {
+        return Math.max(1, ticks);
+    }
+
     @Override
     public Task run(Runnable runnable, Runnable retired) {
         return new BukkitTask(
@@ -50,14 +54,14 @@ class BukkitEntityScheduler implements EntityScheduler {
     @Override
     public Task runLater(Runnable runnable, Runnable retired, long delay) {
         return new BukkitTask(
-                wrapRunnable(runnable, retired).runTaskLater(plugin, delay)
+                wrapRunnable(runnable, retired).runTaskLater(plugin, normalizedTicks(delay))
         );
     }
 
     @Override
     public Task runTimer(BooleanSupplier runnable, Runnable retired, long delay, long period) {
         return new BukkitTask(
-                wrapRunnable(runnable, retired).runTaskTimer(plugin, delay, period)
+                wrapRunnable(runnable, retired).runTaskTimer(plugin, normalizedTicks(delay), normalizedTicks(period))
         );
     }
 }

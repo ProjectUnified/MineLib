@@ -1,7 +1,7 @@
 package io.github.projectunified.minelib.spigot.scheduler.location;
 
 import io.github.projectunified.minelib.scheduler.Scheduler;
-import io.github.projectunified.minelib.spigot.platform.Platform;
+import io.github.projectunified.minelib.spigot.scheduler.common.SchedulerUtils;
 import org.bukkit.Location;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -18,7 +18,7 @@ public interface LocationScheduler extends Scheduler {
      * @return the scheduler
      */
     static LocationScheduler get(Plugin plugin, Location location) {
-        return Platform.FOLIA.isPlatform()
+        return SchedulerUtils.hasRegionSchedulers()
                 ? new FoliaLocationScheduler(plugin, location)
                 : new BukkitLocationScheduler(plugin);
     }

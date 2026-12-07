@@ -1,55 +1,36 @@
 package io.github.projectunified.minelib.spigot.scheduler.async;
 
 import io.github.projectunified.minelib.scheduler.Task;
-import io.github.projectunified.minelib.spigot.scheduler.common.task.FoliaTask;
+import io.github.projectunified.minelib.spigot.scheduler.base.FoliaScheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 
-import static io.github.projectunified.minelib.spigot.scheduler.common.task.FoliaTask.normalizedTicks;
-import static io.github.projectunified.minelib.spigot.scheduler.common.task.FoliaTask.wrapRunnable;
-
-class FoliaAsyncScheduler implements AsyncScheduler {
-    private final Plugin plugin;
-
+class FoliaAsyncScheduler extends FoliaScheduler implements AsyncScheduler {
     FoliaAsyncScheduler(Plugin plugin) {
-        this.plugin = plugin;
+        super(plugin,
+                task -> Bukkit.getAsyncScheduler().runNow(plugin, task),
+                (task, delay) -> Bukkit.getAsyncScheduler().runDelayed(plugin, task, toMillis(delay), TimeUnit.MILLISECONDS),
+                (task, delay, period) -> Bukkit.getAsyncScheduler().runAtFixedRate(plugin, task, toMillis(delay), toMillis(period), TimeUnit.MILLISECONDS));
     }
 
     private static long toMillis(long ticks) {
-        return normalizedTicks(ticks) * 50;
+        return ticks * 50;
     }
 
-    @Override
-    public Task run(Runnable runnable) {
-        return new FoliaTask(
-                Bukkit.getAsyncScheduler().runNow(plugin, wrapRunnable(runnable))
-        );
+    private static long toTicks(long time, TimeUnit unit) {
+        return unit.toMillis(time) / 50;
     }
 
     @Override
     public Task runLater(Runnable runnable, long delay, TimeUnit unit) {
-        return new FoliaTask(
-                Bukkit.getAsyncScheduler().runDelayed(plugin, wrapRunnable(runnable), delay, unit)
-        );
+        return runLater(runnable, toTicks(delay, unit));
     }
 
     @Override
     public Task runTimer(BooleanSupplier runnable, long delay, long period, TimeUnit unit) {
-        return new FoliaTask(
-                Bukkit.getAsyncScheduler().runAtFixedRate(plugin, wrapRunnable(runnable), delay, period, unit)
-        );
-    }
-
-    @Override
-    public Task runLater(Runnable runnable, long delay) {
-        return runLater(runnable, toMillis(delay), TimeUnit.MILLISECONDS);
-    }
-
-    @Override
-    public Task runTimer(BooleanSupplier runnable, long delay, long period) {
-        return runTimer(runnable, toMillis(delay), toMillis(period), TimeUnit.MILLISECONDS);
+        return runTimer(runnable, toTicks(delay, unit), toTicks(period, unit));
     }
 }

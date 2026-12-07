@@ -2,9 +2,8 @@ package io.github.projectunified.minelib.spigot.scheduler.entity;
 
 import io.github.projectunified.minelib.scheduler.Scheduler;
 import io.github.projectunified.minelib.scheduler.Task;
-import io.github.projectunified.minelib.spigot.platform.Platform;
+import io.github.projectunified.minelib.spigot.scheduler.common.SchedulerUtils;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -15,23 +14,14 @@ import java.util.function.BooleanSupplier;
  */
 public interface EntityScheduler extends Scheduler {
     /**
-     * Check if the {@link Entity} is valid.
-     * This checks if the entity is not null and is still valid.
-     * For {@link Player} entities, this also checks if the player is online.
+     * Check if the {@link Entity} can still run tasks.
+     * This mirrors Folia's retired check, which retires a task only when the entity has been removed.
      *
      * @param entity the entity
-     * @return {@code true} if the entity is valid
+     * @return {@code true} if the entity has not been removed
      */
     static boolean isEntityValid(Entity entity) {
-        if (entity == null) {
-            return false;
-        }
-
-        if (entity instanceof Player) {
-            return ((Player) entity).isOnline();
-        }
-
-        return entity.isValid();
+        return entity != null && !entity.isDead();
     }
 
     /**
@@ -42,7 +32,7 @@ public interface EntityScheduler extends Scheduler {
      * @return the scheduler
      */
     static EntityScheduler get(Plugin plugin, Entity entity) {
-        return Platform.FOLIA.isPlatform()
+        return SchedulerUtils.hasRegionSchedulers()
                 ? new FoliaEntityScheduler(plugin, entity)
                 : new BukkitEntityScheduler(plugin, entity);
     }

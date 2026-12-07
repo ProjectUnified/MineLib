@@ -1,8 +1,7 @@
 package io.github.projectunified.minelib.spigot.scheduler.common;
 
 import io.github.projectunified.minelib.scheduler.Task;
-import io.github.projectunified.minelib.spigot.scheduler.common.task.BukkitTask;
-import io.github.projectunified.minelib.spigot.scheduler.common.task.FoliaTask;
+import io.github.projectunified.minelib.spigot.scheduler.common.task.PluginTask;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -21,11 +20,8 @@ public final class TaskUtils {
      * @throws IllegalArgumentException if the task type is not supported
      */
     public static Plugin getPlugin(Task task) {
-        if (task instanceof BukkitTask) {
-            return ((BukkitTask) task).getPlugin();
-        }
-        if (task instanceof FoliaTask) {
-            return ((FoliaTask) task).getPlugin();
+        if (task instanceof PluginTask) {
+            return ((PluginTask) task).getPlugin();
         }
         throw new IllegalArgumentException("Unsupported task type: " + task.getClass().getName());
     }

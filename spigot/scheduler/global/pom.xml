@@ -15,7 +15,7 @@
     <dependencies>
         <dependency>
             <groupId>io.github.projectunified</groupId>
-            <artifactId>minelib-spigot-scheduler-common</artifactId>
+            <artifactId>minelib-spigot-scheduler-base</artifactId>
         </dependency>
     </dependencies>
 </project>

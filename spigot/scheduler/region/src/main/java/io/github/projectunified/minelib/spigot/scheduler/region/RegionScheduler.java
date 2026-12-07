@@ -1,7 +1,7 @@
 package io.github.projectunified.minelib.spigot.scheduler.region;
 
 import io.github.projectunified.minelib.scheduler.Scheduler;
-import io.github.projectunified.minelib.spigot.platform.Platform;
+import io.github.projectunified.minelib.spigot.scheduler.common.SchedulerUtils;
 import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
@@ -23,7 +23,7 @@ public interface RegionScheduler extends Scheduler {
      * @return the scheduler
      */
     static RegionScheduler get(Plugin plugin, World world, int chunkX, int chunkZ) {
-        return Platform.FOLIA.isPlatform()
+        return SchedulerUtils.hasRegionSchedulers()
                 ? new FoliaRegionScheduler(plugin, world, chunkX, chunkZ)
                 : new BukkitRegionScheduler(plugin);
     }

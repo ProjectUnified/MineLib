@@ -14,6 +14,7 @@
     <packaging>pom</packaging>
     <modules>
         <module>common</module>
+        <module>base</module>
         <module>canceller</module>
         <module>global</module>
         <module>async</module>
@@ -27,10 +28,6 @@
             <groupId>dev.folia</groupId>
             <artifactId>folia-api</artifactId>
             <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.github.projectunified</groupId>
-            <artifactId>minelib-spigot-platform</artifactId>
         </dependency>
         <dependency>
             <groupId>io.github.projectunified</groupId>
