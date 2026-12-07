@@ -14,6 +14,7 @@
     <packaging>pom</packaging>
     <modules>
         <module>v2</module>
+        <module>scheduler</module>
     </modules>
 
     <properties>
@@ -26,6 +27,10 @@
         <repository>
             <id>spigotmc-repo</id>
             <url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
+        </repository>
+        <repository>
+            <id>papermc</id>
+            <url>https://repo.papermc.io/repository/maven-public/</url>
         </repository>
     </repositories>
 

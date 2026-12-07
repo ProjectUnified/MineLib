@@ -1,0 +1,36 @@
+type: specs.openrewrite.org/v1beta/recipe
+name: io.github.projectunified.minelib.MigrateBukkitScheduler
+displayName: Migrate Bukkit schedulers to MineLib schedulers
+description: >-
+  Replaces BukkitScheduler calls with the MineLib scheduler modules. Asynchronous calls map to
+  AsyncScheduler. Synchronous calls are global, entity, location or region depending on the
+  variables captured by the scheduled task.
+tags:
+  - minelib
+recipeList:
+  - io.github.projectunified.minelib.rewrite.scheduler.BukkitSchedulerToMineLib:
+      schedulerType: auto
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: io.github.projectunified.minelib.MigrateBukkitSchedulerToFolia
+displayName: Migrate Bukkit schedulers to Folia schedulers
+description: >-
+  Replaces BukkitScheduler calls with Folia native schedulers. Asynchronous calls map to the async
+  scheduler. Synchronous calls are global region, entity or region depending on the variables
+  captured by the scheduled task.
+tags:
+  - minelib
+recipeList:
+  - io.github.projectunified.minelib.rewrite.scheduler.BukkitSchedulerToFolia:
+      schedulerType: auto
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: io.github.projectunified.minelib.MigrateBukkitRunnable
+displayName: Migrate BukkitRunnable to Runnable or BooleanSupplier
+description: >-
+  Replaces extends BukkitRunnable with implements Runnable, or implements BooleanSupplier when the
+  task cancels itself.
+tags:
+  - minelib
+recipeList:
+  - io.github.projectunified.minelib.rewrite.scheduler.MigrateBukkitRunnable
