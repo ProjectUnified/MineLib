@@ -15,12 +15,14 @@ import java.util.function.Consumer;
  */
 public class BasePlugin extends JavaPlugin implements Loadable {
     private final DependencyInjector injector;
+    private final List<Loadable> handlers;
 
     /**
      * Create a new plugin instance
      */
     public BasePlugin() {
         this.injector = new DependencyInjector(getComponents());
+        this.handlers = getHandlers();
     }
 
     /**
@@ -30,6 +32,17 @@ public class BasePlugin extends JavaPlugin implements Loadable {
      * @return a list of components
      */
     protected List<Object> getComponents() {
+        return Collections.emptyList();
+    }
+
+    /**
+     * Get the handlers that should be called during the plugin lifecycle.
+     * Handlers can add custom logic to the components.
+     * Plugins should override this method to provide their own handlers.
+     *
+     * @return a list of handlers
+     */
+    protected List<Loadable> getHandlers() {
         return Collections.emptyList();
     }
 
@@ -81,6 +94,9 @@ public class BasePlugin extends JavaPlugin implements Loadable {
     @Override
     public final void onLoad() {
         this.call(Loadable.class, Loadable::load);
+        for (Loadable handler : handlers) {
+            handler.load();
+        }
         this.load();
     }
 
@@ -88,6 +104,9 @@ public class BasePlugin extends JavaPlugin implements Loadable {
     public final void onEnable() {
         this.call(Loadable.class, Loadable::enable);
         PluginManager pluginManager = getServer().getPluginManager();
+        for (Loadable handler : handlers) {
+            handler.enable();
+        }
         for (Listener listener : injector.getAll(Listener.class)) {
             pluginManager.registerEvents(listener, this);
         }
@@ -98,6 +117,9 @@ public class BasePlugin extends JavaPlugin implements Loadable {
     public final void onDisable() {
         for (Listener listener : injector.getAll(Listener.class)) {
             HandlerList.unregisterAll(listener);
+        }
+        for (int i = handlers.size() - 1; i >= 0; i--) {
+            handlers.get(i).disable();
         }
         this.call(Loadable.class, Loadable::disable, true);
         this.disable();
