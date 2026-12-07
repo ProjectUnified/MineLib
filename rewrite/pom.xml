@@ -19,7 +19,7 @@
 
     <properties>
         <java.version>17</java.version>
-        <openrewrite.version>8.87.0</openrewrite.version>
+        <openrewrite.version>8.90.3</openrewrite.version>
         <junit.version>6.1.3</junit.version>
     </properties>
 
