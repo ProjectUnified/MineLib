@@ -7,6 +7,7 @@ io.github.projectunified.minelib.spigot.plugin.base
 io.github.projectunified.minelib.spigot.plugin.permission
 io.github.projectunified.minelib.spigot.plugin.postenable
 io.github.projectunified.minelib.spigot.scheduler.async
+io.github.projectunified.minelib.spigot.scheduler.base
 io.github.projectunified.minelib.spigot.scheduler.canceller
 io.github.projectunified.minelib.spigot.scheduler.common
 io.github.projectunified.minelib.spigot.scheduler.common.task
