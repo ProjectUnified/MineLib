@@ -11,30 +11,4 @@
 
     <artifactId>minelib-scheduler</artifactId>
     <name>MineLib Scheduler</name>
-    <packaging>pom</packaging>
-    <modules>
-        <module>scheduler-common</module>
-        <module>scheduler-canceller</module>
-        <module>scheduler-global</module>
-        <module>scheduler-async</module>
-        <module>scheduler-entity</module>
-        <module>scheduler-region</module>
-        <module>scheduler-location</module>
-    </modules>
-
-    <repositories>
-        <repository>
-            <id>papermc</id>
-            <url>https://repo.papermc.io/repository/maven-public/</url>
-        </repository>
-    </repositories>
-
-    <dependencies>
-        <dependency>
-            <groupId>dev.folia</groupId>
-            <artifactId>folia-api</artifactId>
-            <version>1.20.4-R0.1-20240510.223426-10</version>
-            <scope>provided</scope>
-        </dependency>
-    </dependencies>
 </project>

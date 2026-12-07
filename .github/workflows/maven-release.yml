@@ -10,32 +10,50 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check for previous tag
+        id: prev_tag
+        run: |
+          PREV_TAG=$(git tag --sort=-creatordate | head -n 2 | tail -n 1)
+          CURRENT_TAG=$(git describe --tags --abbrev=0)
+          if [ "$PREV_TAG" = "$CURRENT_TAG" ] || [ -z "$PREV_TAG" ]; then
+            echo "first_release=true" >> "$GITHUB_OUTPUT"
+            echo "changelog=This is marked as the first release" >> "$GITHUB_OUTPUT"
+          else
+            echo "first_release=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Generate changelog
         id: changelog
-        uses: metcalfc/changelog-generator@v4.6.2
+        if: steps.prev_tag.outputs.first_release == 'false'
+        uses: metcalfc/changelog-generator@v5.0.1
         with:
           myToken: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
           cache: maven
           server-id: central
           server-username: MAVEN_USERNAME
           server-password: MAVEN_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_SECRET_KEY }}
+          gpg-passphrase: GPG_PASSPHRASE
 
       - name: Build with Maven
-        run: mvn clean deploy -P central -Dgpg.signer=bc
+        run: mvn clean install
+
+      - name: Deploy to Central
+        run: mvn deploy -P central
         env:
           MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
-          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-          MAVEN_GPG_KEY: ${{ secrets.GPG_SECRET_KEY }}
-
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
       - name: Generate Javadocs
         run: mvn javadoc:aggregate-no-fork
       - name: Deploy Javadocs
@@ -45,8 +63,9 @@ jobs:
           publish_dir: ./target/reports/apidocs
 
       - name: "Release"
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           body: ${{ steps.changelog.outputs.changelog }}
           draft: false
           prerelease: false
+          files: "**/target/*.jar"
