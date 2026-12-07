@@ -12,6 +12,8 @@
         <module>di</module>
         <module>scheduler</module>
         <module>spigot</module>
+        <module>rewrite</module>
+        <module>bom</module>
     </modules>
 
     <name>MineLib</name>

@@ -1,0 +1,142 @@
+type: specs.openrewrite.org/v1beta/recipe
+name: io.github.projectunified.minelib.MigrateToV2
+displayName: Migrate MineLib to 2.x
+description: >-
+  Migrates MineLib 1.x usages and Maven dependencies to MineLib 2.x.
+  Removed modules (minelib-plugin-command, minelib-plugin-listener and
+  minelib-util-subcommand) have no automatic replacement and must be migrated
+  manually.
+tags:
+  - minelib
+recipeList:
+  # spigot package moves
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: io.github.projectunified.minelib.plugin.base
+      newPackageName: io.github.projectunified.minelib.spigot.plugin.base
+      recursive: false
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: io.github.projectunified.minelib.plugin.permission
+      newPackageName: io.github.projectunified.minelib.spigot.plugin.permission
+      recursive: false
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: io.github.projectunified.minelib.plugin.postenable
+      newPackageName: io.github.projectunified.minelib.spigot.plugin.postenable
+      recursive: false
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: io.github.projectunified.minelib.util.key
+      newPackageName: io.github.projectunified.minelib.spigot.util.key
+      recursive: false
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: io.github.projectunified.minelib.util.listener.swapitem
+      newPackageName: io.github.projectunified.minelib.spigot.util.listener.swapitem
+      recursive: false
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: io.github.projectunified.minelib.scheduler.async
+      newPackageName: io.github.projectunified.minelib.spigot.scheduler.async
+      recursive: false
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: io.github.projectunified.minelib.scheduler.canceller
+      newPackageName: io.github.projectunified.minelib.spigot.scheduler.canceller
+      recursive: false
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: io.github.projectunified.minelib.scheduler.global
+      newPackageName: io.github.projectunified.minelib.spigot.scheduler.global
+      recursive: false
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: io.github.projectunified.minelib.scheduler.entity
+      newPackageName: io.github.projectunified.minelib.spigot.scheduler.entity
+      recursive: false
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: io.github.projectunified.minelib.scheduler.region
+      newPackageName: io.github.projectunified.minelib.spigot.scheduler.region
+      recursive: false
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: io.github.projectunified.minelib.scheduler.location
+      newPackageName: io.github.projectunified.minelib.spigot.scheduler.location
+      recursive: false
+  - org.openrewrite.java.ChangePackage:
+      oldPackageName: io.github.projectunified.minelib.scheduler.common.util.task
+      newPackageName: io.github.projectunified.minelib.spigot.scheduler.common.task
+      recursive: false
+
+  # types that moved to different packages
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: io.github.projectunified.minelib.scheduler.common.util.Platform
+      newFullyQualifiedTypeName: io.github.projectunified.minelib.spigot.platform.Platform
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: io.github.projectunified.minelib.scheduler.common.scheduler.Scheduler
+      newFullyQualifiedTypeName: io.github.projectunified.minelib.scheduler.Scheduler
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: io.github.projectunified.minelib.scheduler.common.task.Task
+      newFullyQualifiedTypeName: io.github.projectunified.minelib.scheduler.Task
+
+  # ListenerComponent is no longer needed: BasePlugin registers Listener components
+  - io.github.projectunified.minelib.rewrite.v2.MigrateListenerComponent
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: io.github.projectunified.minelib.plugin.listener.ListenerComponent
+      newFullyQualifiedTypeName: org.bukkit.event.Listener
+
+  # Task#getPlugin() was removed in favor of TaskUtils#getPlugin(Task)
+  - io.github.projectunified.minelib.rewrite.v2.ReplaceTaskGetPlugin
+
+  # Maven artifacts
+  - org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId:
+      oldGroupId: io.github.projectunified
+      oldArtifactId: minelib-plugin-base
+      newGroupId: io.github.projectunified
+      newArtifactId: minelib-spigot-plugin-base
+  - org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId:
+      oldGroupId: io.github.projectunified
+      oldArtifactId: minelib-plugin-permission
+      newGroupId: io.github.projectunified
+      newArtifactId: minelib-spigot-plugin-permission
+  - org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId:
+      oldGroupId: io.github.projectunified
+      oldArtifactId: minelib-plugin-postenable
+      newGroupId: io.github.projectunified
+      newArtifactId: minelib-spigot-plugin-postenable
+  - org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId:
+      oldGroupId: io.github.projectunified
+      oldArtifactId: minelib-util-key
+      newGroupId: io.github.projectunified
+      newArtifactId: minelib-spigot-util-key
+  - org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId:
+      oldGroupId: io.github.projectunified
+      oldArtifactId: minelib-util-listener-swapitem
+      newGroupId: io.github.projectunified
+      newArtifactId: minelib-spigot-util-listener-swapitem
+  - org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId:
+      oldGroupId: io.github.projectunified
+      oldArtifactId: minelib-scheduler-common
+      newGroupId: io.github.projectunified
+      newArtifactId: minelib-spigot-scheduler-common
+  - org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId:
+      oldGroupId: io.github.projectunified
+      oldArtifactId: minelib-scheduler-async
+      newGroupId: io.github.projectunified
+      newArtifactId: minelib-spigot-scheduler-async
+  - org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId:
+      oldGroupId: io.github.projectunified
+      oldArtifactId: minelib-scheduler-canceller
+      newGroupId: io.github.projectunified
+      newArtifactId: minelib-spigot-scheduler-canceller
+  - org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId:
+      oldGroupId: io.github.projectunified
+      oldArtifactId: minelib-scheduler-global
+      newGroupId: io.github.projectunified
+      newArtifactId: minelib-spigot-scheduler-global
+  - org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId:
+      oldGroupId: io.github.projectunified
+      oldArtifactId: minelib-scheduler-entity
+      newGroupId: io.github.projectunified
+      newArtifactId: minelib-spigot-scheduler-entity
+  - org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId:
+      oldGroupId: io.github.projectunified
+      oldArtifactId: minelib-scheduler-region
+      newGroupId: io.github.projectunified
+      newArtifactId: minelib-spigot-scheduler-region
+  - org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId:
+      oldGroupId: io.github.projectunified
+      oldArtifactId: minelib-scheduler-location
+      newGroupId: io.github.projectunified
+      newArtifactId: minelib-spigot-scheduler-location
